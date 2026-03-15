@@ -5,6 +5,9 @@ import Home from './pages/Home'
 import Cars from './pages/Cars'
 import CarDetails from './pages/CarDetails'
 import BookingPage from './pages/BookingPage'
+import BookingSummary from './pages/BookingSummary'
+import PaymentPage from './pages/PaymentPage'
+import PaymentSuccess from './pages/PaymentSuccess'
 import MyBookings from './pages/MyBookings'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -28,6 +31,30 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <BookingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/booking/:carId/summary"
+            element={
+              <ProtectedRoute>
+                <BookingSummary />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/booking/:carId/payment"
+            element={
+              <ProtectedRoute>
+                <PaymentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment-success"
+            element={
+              <ProtectedRoute>
+                <PaymentSuccess />
               </ProtectedRoute>
             }
           />

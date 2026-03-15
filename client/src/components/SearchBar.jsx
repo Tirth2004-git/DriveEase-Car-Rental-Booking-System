@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { pickup_citys } from '../assets/assets'
+import LocationSearch, { extractPrimaryLocation } from './LocationSearch'
 
 const SearchBar = () => {
   const navigate = useNavigate()
-  const [location, setLocation] = useState('')
+  const [locationQuery, setLocationQuery] = useState('')
+  const [locationFilter, setLocationFilter] = useState('')
   const [pickupDate, setPickupDate] = useState('')
   const [returnDate, setReturnDate] = useState('')
 
@@ -13,7 +14,8 @@ const SearchBar = () => {
   const onSubmit = (event) => {
     event.preventDefault()
     const params = new URLSearchParams()
-    if (location) params.set('location', location)
+    const normalizedLocation = (locationFilter || locationQuery).trim()
+    if (normalizedLocation) params.set('location', normalizedLocation)
     if (pickupDate) params.set('pickupDate', pickupDate)
     if (returnDate) params.set('returnDate', returnDate)
     navigate(`/cars?${params.toString()}`)
@@ -22,18 +24,17 @@ const SearchBar = () => {
   return (
     <form onSubmit={onSubmit} className="glass mt-8 rounded-2xl border border-(--border-color) p-4 shadow-lg sm:p-6">
       <div className="grid gap-3 md:grid-cols-4">
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className="rounded-xl border border-(--border-color) bg-(--surface-color) px-3 py-3 text-sm text-(--text-color) outline-none focus:border-blue-500"
-        >
-          <option value="">Any city</option>
-          {pickup_citys.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
+        <LocationSearch
+          placeholder="Enter pickup location"
+          value={locationQuery}
+          onChange={(value) => {
+            setLocationQuery(value)
+            setLocationFilter(value)
+          }}
+          onSelect={(place) => {
+            setLocationFilter(extractPrimaryLocation(place))
+          }}
+        />
         <input
           type="date"
           min={today}

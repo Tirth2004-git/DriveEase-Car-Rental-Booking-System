@@ -10,8 +10,8 @@ export const getUserBookings = async () => {
   return data;
 };
 
-export const getAdminBookings = async () => {
-  const { data } = await api.get('/bookings/admin');
+export const getAdminBookings = async (params = {}) => {
+  const { data } = await api.get('/bookings/admin', { params });
   return data;
 };
 
@@ -22,5 +22,20 @@ export const cancelBooking = async (id) => {
 
 export const updateBookingStatus = async (id, status) => {
   const { data } = await api.patch(`/bookings/${id}/status`, { status });
+  return data;
+};
+
+export const approveBooking = async (id) => {
+  const { data } = await api.put(`/bookings/${id}/approve`);
+  return data;
+};
+
+export const rejectBooking = async (id) => {
+  const { data } = await api.put(`/bookings/${id}/reject`);
+  return data;
+};
+
+export const payBooking = async (id) => {
+  const { data } = await api.put(`/bookings/${id}/pay`);
   return data;
 };

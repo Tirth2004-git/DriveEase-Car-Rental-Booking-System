@@ -11,6 +11,14 @@ export const updateBookingStatusValidator = [
   body('status').isIn(['pending', 'confirmed', 'cancelled', 'completed']).withMessage('Invalid booking status'),
 ];
 
+export const approveRejectBookingValidator = [
+  param('id').isMongoId().withMessage('Valid booking id is required'),
+];
+
+export const processBookingPaymentValidator = [
+  param('id').isMongoId().withMessage('Valid booking id is required'),
+];
+
 export const deleteBookingValidator = [
   param('id').isMongoId().withMessage('Valid booking id is required'),
 ];

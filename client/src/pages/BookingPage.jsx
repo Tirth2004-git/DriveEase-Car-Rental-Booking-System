@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Loader from '../components/Loader'
-import { createBooking } from '../services/bookingService'
+import LocationSearch from '../components/LocationSearch'
 import { getCarById } from '../services/carService'
 
 const BookingPage = () => {
@@ -10,8 +10,8 @@ const BookingPage = () => {
 
   const [car, setCar] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [pickupLocation, setPickupLocation] = useState('')
   const [pickupDate, setPickupDate] = useState('')
   const [returnDate, setReturnDate] = useState('')
 
@@ -43,21 +43,30 @@ const BookingPage = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setSubmitting(true)
     setError('')
 
-    try {
-      await createBooking({
-        carId,
-        pickupDate,
-        returnDate,
-      })
-      navigate('/my-bookings')
-    } catch (apiError) {
-      setError(apiError.friendlyMessage || 'Booking failed')
-    } finally {
-      setSubmitting(false)
+    if (!pickupDate || !returnDate) {
+      setError('Please select both pickup and return dates')
+      return
     }
+
+    if (!pickupLocation.trim()) {
+      setError('Please select pickup location')
+      return
+    }
+
+    if (estimatedPrice <= 0) {
+      setError('Return date must be later than pickup date')
+      return
+    }
+
+    const params = new URLSearchParams({
+      pickupDate,
+      returnDate,
+      pickupLocation: pickupLocation.trim(),
+    })
+
+    navigate(`/booking/${carId}/summary?${params.toString()}`)
   }
 
   if (loading) return <Loader text="Loading booking data" />
@@ -65,10 +74,19 @@ const BookingPage = () => {
   return (
     <section className="grid gap-6 lg:grid-cols-2">
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-black text-slate-900">Confirm Booking</h1>
+        <h1 className="text-2xl font-black text-slate-900">Request Booking</h1>
+        <p className="mt-2 text-sm text-slate-600">Select rental dates and continue to booking summary and payment.</p>
         {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <LocationSearch
+            label="Pickup Location"
+            placeholder="Enter pickup location"
+            value={pickupLocation}
+            onChange={setPickupLocation}
+            required
+          />
+
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Pickup Date</label>
             <input
@@ -99,10 +117,9 @@ const BookingPage = () => {
 
           <button
             type="submit"
-            disabled={submitting}
             className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
           >
-            {submitting ? 'Confirming...' : 'Confirm Booking'}
+            Continue to Summary
           </button>
         </form>
       </div>
