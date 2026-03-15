@@ -3,6 +3,7 @@ import {
   approveBooking,
   cancelBooking,
   createBooking,
+  getCarBookings,
   getAdminBookings,
   getUserBookings,
   processBookingPayment,
@@ -17,12 +18,14 @@ import {
   approveRejectBookingValidator,
   createBookingValidator,
   deleteBookingValidator,
+  getCarBookingsValidator,
   processBookingPaymentValidator,
   updateBookingStatusValidator,
 } from '../validators/bookingValidator.js';
 
 const router = Router();
 
+router.get('/car/:carId', getCarBookingsValidator, validate, getCarBookings);
 router.post('/', protect, authorize(ROLES.USER, ROLES.ADMIN), createBookingValidator, validate, createBooking);
 router.get('/user', protect, authorize(ROLES.USER, ROLES.ADMIN), getUserBookings);
 router.get('/admin', protect, authorize(ROLES.ADMIN), getAdminBookings);

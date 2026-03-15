@@ -15,6 +15,11 @@ export const getAdminBookings = async (params = {}) => {
   return data;
 };
 
+export const getBookingsByCar = async (carId) => {
+  const { data } = await api.get(`/bookings/car/${carId}`);
+  return data;
+};
+
 export const cancelBooking = async (id) => {
   const { data } = await api.delete(`/bookings/${id}`);
   return data;

@@ -19,6 +19,10 @@ export const processBookingPaymentValidator = [
   param('id').isMongoId().withMessage('Valid booking id is required'),
 ];
 
+export const getCarBookingsValidator = [
+  param('carId').isMongoId().withMessage('Valid carId is required'),
+];
+
 export const deleteBookingValidator = [
   param('id').isMongoId().withMessage('Valid booking id is required'),
 ];

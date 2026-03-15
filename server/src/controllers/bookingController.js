@@ -6,14 +6,14 @@ import { ROLES } from '../constants/roles.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const calculateDays = (pickupDate, returnDate) => Math.ceil((returnDate - pickupDate) / DAY_MS);
+const calculateDays = (pickupDate, returnDate) => Math.floor((returnDate - pickupDate) / DAY_MS) + 1;
 
 const hasConfirmedOverlap = async ({ carId, pickupDate, returnDate, excludeBookingId }) => {
   const filter = {
     carId,
     status: 'confirmed',
-    pickupDate: { $lt: returnDate },
-    returnDate: { $gt: pickupDate },
+    pickupDate: { $lte: returnDate },
+    returnDate: { $gte: pickupDate },
   };
 
   if (excludeBookingId) {
@@ -57,8 +57,8 @@ export const createBooking = asyncHandler(async (req, res) => {
   const hasConflict = await Booking.findOne({
     carId,
     status: 'confirmed',
-    pickupDate: { $lt: returnDate },
-    returnDate: { $gt: pickupDate },
+    pickupDate: { $lte: returnDate },
+    returnDate: { $gte: pickupDate },
   });
 
   if (hasConflict) {
@@ -97,6 +97,20 @@ export const getUserBookings = asyncHandler(async (req, res) => {
   const bookings = await Booking.find({ userId: req.user._id })
     .populate('carId', 'brand model image location pricePerDay category transmission fuelType seats')
     .sort('-createdAt');
+
+  res.status(200).json({
+    success: true,
+    data: bookings,
+  });
+});
+
+export const getCarBookings = asyncHandler(async (req, res) => {
+  const bookings = await Booking.find({
+    carId: req.params.carId,
+    status: 'confirmed',
+  })
+    .select('pickupDate returnDate')
+    .sort({ pickupDate: 1 });
 
   res.status(200).json({
     success: true,

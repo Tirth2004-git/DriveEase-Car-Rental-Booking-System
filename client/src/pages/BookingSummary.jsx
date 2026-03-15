@@ -16,6 +16,8 @@ const BookingSummary = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const effectivePickupLocation = pickupLocation || car?.location || 'N/A'
+
   useEffect(() => {
     const loadCar = async () => {
       try {
@@ -38,7 +40,8 @@ const BookingSummary = () => {
 
     const start = new Date(pickupDate)
     const end = new Date(returnDate)
-    const totalDays = Math.ceil((end - start) / (24 * 60 * 60 * 1000))
+    const diffDays = Math.floor((end - start) / (24 * 60 * 60 * 1000))
+    const totalDays = diffDays > 0 ? diffDays + 1 : 0
 
     if (totalDays <= 0) {
       return { totalDays: 0, totalAmount: 0 }
@@ -54,7 +57,7 @@ const BookingSummary = () => {
     const params = new URLSearchParams({
       pickupDate,
       returnDate,
-      pickupLocation,
+      pickupLocation: effectivePickupLocation,
     })
 
     navigate(`/booking/${carId}/payment?${params.toString()}`)
@@ -62,7 +65,7 @@ const BookingSummary = () => {
 
   if (loading) return <Loader text="Loading booking summary" />
 
-  if (!pickupDate || !returnDate || !pickupLocation) {
+  if (!pickupDate || !returnDate) {
     return (
       <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
         <p>Pickup location and rental dates are required to view booking summary.</p>
@@ -88,7 +91,7 @@ const BookingSummary = () => {
         <div className="mt-6 grid gap-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 sm:grid-cols-2">
           <p>Car: <strong>{car.brand} {car.model}</strong></p>
           <p>Location: <strong>{car.location}</strong></p>
-          <p>Pickup location: <strong>{pickupLocation}</strong></p>
+          <p>Pickup location: <strong>{effectivePickupLocation}</strong></p>
           <p>Pickup: <strong>{new Date(pickupDate).toLocaleDateString()}</strong></p>
           <p>Return: <strong>{new Date(returnDate).toLocaleDateString()}</strong></p>
           <p>Price per day: <strong>Rs {car.pricePerDay}</strong></p>

@@ -30,6 +30,8 @@ const PaymentPage = () => {
   const [expiryDate, setExpiryDate] = useState('')
   const [cvv, setCvv] = useState('')
 
+  const effectivePickupLocation = pickupLocation || car?.location || 'N/A'
+
   useEffect(() => {
     const loadCar = async () => {
       try {
@@ -52,7 +54,8 @@ const PaymentPage = () => {
 
     const start = new Date(pickupDate)
     const end = new Date(returnDate)
-    const totalDays = Math.ceil((end - start) / (24 * 60 * 60 * 1000))
+    const diffDays = Math.floor((end - start) / (24 * 60 * 60 * 1000))
+    const totalDays = diffDays > 0 ? diffDays + 1 : 0
 
     if (totalDays <= 0) {
       return { totalDays: 0, totalAmount: 0 }
@@ -128,7 +131,7 @@ const PaymentPage = () => {
 
   if (loading) return <Loader text="Loading payment details" />
 
-  if (!pickupDate || !returnDate || !pickupLocation || !car || summary.totalDays <= 0) {
+  if (!pickupDate || !returnDate || !car || summary.totalDays <= 0) {
     return (
       <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
         <p>Invalid booking details. Please restart the booking flow.</p>
@@ -244,7 +247,7 @@ const PaymentPage = () => {
 
         <div className="space-y-2 text-sm text-slate-700">
           <p>Car: <strong>{car.brand} {car.model}</strong></p>
-          <p>Pickup location: <strong>{pickupLocation}</strong></p>
+          <p>Pickup location: <strong>{effectivePickupLocation}</strong></p>
           <p>Pickup: <strong>{new Date(pickupDate).toLocaleDateString()}</strong></p>
           <p>Return: <strong>{new Date(returnDate).toLocaleDateString()}</strong></p>
           <p>Price per day: <strong>Rs {car.pricePerDay}</strong></p>
